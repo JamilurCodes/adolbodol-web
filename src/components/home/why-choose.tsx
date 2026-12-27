@@ -1,0 +1,9 @@
+import { BadgeCheck, ClipboardCheck, CreditCard, Star, Sparkles } from "lucide-react";
+const benefits = [
+  { title: "Seller approval", text: "Sellers are reviewed before their listings can go live.", icon: BadgeCheck },
+  { title: "Moderated listings", text: "New listings are reviewed to keep the marketplace useful and relevant.", icon: ClipboardCheck },
+  { title: "Secure checkout", text: "Payments are confirmed server-side, not by a browser redirect.", icon: CreditCard },
+  { title: "Community reviews", text: "Only buyers with delivered orders can leave a review.", icon: Star },
+  { title: "AI shopping help", text: "Describe what you need and get suggestions from real listings.", icon: Sparkles },
+];
+export function WhyChoose() { return <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20"><div className="grid gap-10 lg:grid-cols-[.85fr_1.15fr] lg:items-center"><div><p className="text-[11px] font-black uppercase tracking-[.18em] text-brand">Good things, with confidence</p><h2 className="mt-3 text-3xl font-black leading-tight tracking-[-.045em] sm:text-4xl">More than a marketplace. A community that cares.</h2><p className="mt-4 max-w-lg text-sm leading-7 text-muted-foreground">AdolBodol helps people trade pre-owned goods in a more organised, transparent and thoughtful way.</p></div><div className="grid gap-3 sm:grid-cols-2">{benefits.map((item, i) => { const Icon = item.icon; return <div key={item.title} className={`flex gap-4 rounded-2xl border border-border bg-card p-5 ${i === 4 ? "sm:col-span-2" : ""}`}><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-brand"><Icon className="size-5" /></span><div><h3 className="text-sm font-extrabold">{item.title}</h3><p className="mt-1 text-xs leading-5 text-muted-foreground">{item.text}</p></div></div>; })}</div></div></section>; }

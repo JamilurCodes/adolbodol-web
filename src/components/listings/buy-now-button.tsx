@@ -1,0 +1,12 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, LoaderCircle, ShieldCheck } from "lucide-react";
+import { apiFetch } from "@/lib/api";
+import { authClient } from "@/lib/auth.client";
+import { toast } from "@/components/ui/toast";
+export function BuyNowButton({ listingId }: { listingId: string }) {
+  const router = useRouter(); const { data: session } = authClient.useSession(); const [address, setAddress] = useState(""); const [busy, setBusy] = useState(false);
+  const checkout = async (event: React.FormEvent<HTMLFormElement>) => { event.preventDefault(); if (!session) { router.push(`/sign-in?callbackURL=${encodeURIComponent(`/listings/${listingId}`)}`); return; } if (address.trim().length < 10) { toast.add({ type: "error", title: "Add a delivery address", description: "Enter a complete address with at least 10 characters." }); return; } setBusy(true); try { const result = await apiFetch<{ checkoutUrl: string; order: { id: string } }>("/api/orders", { method: "POST", body: JSON.stringify({ listingId, shippingAddress: address.trim() }) }); window.location.assign(result.checkoutUrl); } catch (error) { toast.add({ type: "error", title: "Could not start checkout", description: error instanceof Error ? error.message : "Please try again." }); setBusy(false); } };
+  return <form onSubmit={checkout} className="rounded-2xl border border-border bg-card p-4"><label htmlFor="shipping-address" className="text-xs font-extrabold">Delivery address</label><textarea id="shipping-address" value={address} onChange={(e) => setAddress(e.target.value)} rows={3} placeholder="House / road, area, city, postal code" className="mt-2 w-full resize-y rounded-xl border border-border bg-background p-3 text-sm outline-none focus:ring-2 focus:ring-brand/25" /><button type="submit" disabled={busy} className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-extrabold text-white transition hover:bg-brand-dark disabled:opacity-60">{busy ? <><LoaderCircle className="size-4 animate-spin" /> Preparing checkout…</> : <>Buy now <ArrowRight className="size-4" /></>}</button><p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground"><ShieldCheck className="size-3.5 text-brand" /> Price is verified from the marketplace database at checkout.</p></form>;
+}

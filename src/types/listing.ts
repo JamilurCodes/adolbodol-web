@@ -1,0 +1,24 @@
+export type ListingCondition = "new" | "like-new" | "used" | "refurbished";
+export type ListingStatus = "pending" | "approved" | "rejected" | "sold" | "active";
+export type Category = { id: string; name: string; slug: string; description?: string; image?: string; isActive?: boolean };
+export type SellerSummary = { id: string; name: string; image: string | null; sellerStatus?: string };
+export type Listing = {
+  id: string;
+  title: string;
+  description: string;
+  images: string[];
+  price: number;
+  categoryId: string;
+  category: Category | null;
+  condition: ListingCondition;
+  location: string;
+  sellerId: string;
+  seller: SellerSummary | null;
+  status: ListingStatus;
+  isFeatured: boolean;
+  views: number;
+  createdAt: string;
+  updatedAt: string;
+};
+export type ListingResponse = { items: Listing[]; pagination: { page: number; pageSize: number; totalResults: number; totalPages: number } };
+export type ListingDetailsResponse = { listing: Listing };

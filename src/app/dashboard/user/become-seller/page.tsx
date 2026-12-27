@@ -1,0 +1,3 @@
+import { ApplicationForm } from "@/components/dashboard/application-form";
+export const metadata = { title: "Become a seller" };
+export default function BecomeSellerPage() { return <div className="space-y-6"><header><p className="text-xs font-black uppercase tracking-widest text-brand">Grow with the community</p><h1 className="mt-2 text-3xl font-black">Become a seller</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Tell us about your shop or selling activity. An administrator will review your application before you can publish listings.</p></header><ApplicationForm/></div>; }
