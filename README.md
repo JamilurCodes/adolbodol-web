@@ -4,8 +4,8 @@ Next.js 16 App Router frontend for **AdolBodol**, a role-based community marketp
 
 - Frontend repository: https://github.com/JamilurCodes/adolbodol-web
 - Backend repository: https://github.com/JamilurCodes/adolbodol-api
-- Live frontend URL: not configured yet
-- Live API URL: not configured yet
+- Live frontend URL: https://adolbodol-web.vercel.app
+- Live API URL: https://adolbodol-api.vercel.app
 
 ## Features
 
@@ -94,9 +94,9 @@ npm start
 ## Payment Notes
 
 - Payments use Stripe Checkout with server-side verification only. There is no webhook endpoint and no webhook secret.
-- `/payment/success` requires a signed-in session, verifies with `POST /api/payments/verify`, then polls `GET /api/payments/status/:orderId` a bounded number of times and stops on final states.
+- `/payment/success` requires a signed-in session, verifies with `POST /api/payments/verify`, then polls `GET /api/payments/status/:orderId` a bounded number of times and stops on final states. When unauthenticated, the full `session_id`/`order_id` query is preserved in the sign-in `callbackURL` so verification continues after login.
 - Payment/API failures never clear the Better Auth session.
-- Stripe merchant accounts are generally unavailable to businesses registered in Bangladesh; live charges require a legitimate entity in a Stripe-supported country. Test mode works with a Stripe test account. SSLCommerz is not implemented.
+- Stripe merchant accounts are generally unavailable to businesses registered in Bangladesh; live charges require a legitimate entity in a Stripe-supported country. Test mode works with a Stripe test account; unpaid create/verify/cancel/expiry and retry flows have been verified live in test mode, while a completed paid test remains unverified. SSLCommerz is not implemented.
 
 ## Verification
 
@@ -108,12 +108,13 @@ npx tsc --noEmit
 npm run build
 ```
 
-Latest local results before Git recovery:
+Latest local results:
 
 - `npm run lint` passed
 - `npx tsc --noEmit` passed
-- `npm run build` passed
-- Live end-to-end payment tests were not executed in this workspace
+- `npm run build` passed (all routes compiled)
+- Isolated full-stack integration QA passed 20/20 checks (auth, RBAC, marketplace workflows, Stripe test-mode unpaid checkout/verify/cancel/retry, document access control, analytics, AI graceful degradation)
+- Targeted SSR/API checks passed for payment callback preservation on redirect to sign-in, wishlist initial saved state, existing-review rendering, seller profile save, and paid-order listing edit rules
 
 ## Related Repository
 
