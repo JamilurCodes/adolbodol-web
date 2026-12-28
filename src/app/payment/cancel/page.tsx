@@ -6,8 +6,11 @@ import { getDashboardSession } from "@/lib/dashboard";
 export const metadata = { title: "Checkout cancelled" };
 
 export default async function PaymentCancelPage({ searchParams }: { searchParams: Promise<{ order_id?: string }> }) {
-  await getDashboardSession("/payment/cancel");
   const { order_id: orderId } = await searchParams;
+  const query = new URLSearchParams();
+  if (orderId) query.set("order_id", orderId);
+  const queryString = query.toString();
+  await getDashboardSession(`/payment/cancel${queryString ? `?${queryString}` : ""}`);
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 items-center px-5 py-12 sm:px-8">
       <section className="w-full rounded-3xl border border-border bg-card p-8 text-center shadow-sm">
