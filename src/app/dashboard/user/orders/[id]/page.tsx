@@ -43,6 +43,7 @@ type Order = {
   timeline?: TimelineEntry[];
   seller?: { name: string; businessName?: string | null; email: string; image?: string | null } | null;
   payment?: Payment | null;
+  review?: { rating: number; comment: string; createdAt?: string } | null;
 };
 
 export const metadata = { title: "Order details" };
@@ -172,7 +173,16 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
             </ol>
           </section>
 
-          {order.paymentStatus === "paid" && order.status === "delivered" ? <ReviewForm orderId={order.id} /> : null}
+          {order.paymentStatus === "paid" && order.status === "delivered" ? (
+            order.review ? (
+              <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                <h2 className="font-extrabold">Your review</h2>
+                <p className="mt-2 text-xs font-bold text-amber-600">{order.review.rating} / 5</p>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{order.review.comment}</p>
+                {order.review.createdAt ? <p className="mt-2 text-[11px] text-muted-foreground">Submitted {formatDateTime(order.review.createdAt)}</p> : null}
+              </section>
+            ) : <ReviewForm orderId={order.id} />
+          ) : null}
         </div>
 
         <aside className="space-y-6">

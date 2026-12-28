@@ -6,6 +6,7 @@ import { ArrowLeft, BadgeCheck, Eye, MapPin, ShieldCheck, Star } from "lucide-re
 import { BuyNowButton } from "@/components/listings/buy-now-button";
 import { WishlistButton } from "@/components/listings/wishlist-button";
 import { publicApiFetch } from "@/lib/api";
+import { serverApiFetch } from "@/lib/server-api";
 import { formatDate, formatTaka } from "@/lib/format";
 import { listingImageSrc } from "@/lib/url";
 import type { ListingDetailsResponse } from "@/types/listing";
@@ -30,6 +31,8 @@ export default async function ListingDetailsPage({ params }: { params: Promise<{
   const reputation = listing.sellerId
     ? await publicApiFetch<SellerReviewsResponse>(`/api/reviews/seller/${listing.sellerId}`).catch(() => null)
     : null;
+  const wishlist = await serverApiFetch<{ items: Array<{ id: string }> }>("/api/wishlist").catch(() => null);
+  const initiallySaved = Boolean(wishlist?.items.some((item) => item.id === listing.id));
 
   return (
     <section className="mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 lg:py-12">
@@ -67,7 +70,7 @@ export default async function ListingDetailsPage({ params }: { params: Promise<{
             <h1 className="mt-2 text-2xl font-black leading-tight tracking-[-.04em] sm:text-3xl">{listing.title}</h1>
             <p className="mt-4 text-3xl font-black tracking-tight text-brand">{formatTaka(listing.price)}</p>
             <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1"><Eye className="size-3.5" />{listing.views} views</span><span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{listing.location}</span></div>
-            <div className="mt-6 flex gap-2"><div className="flex-1"><BuyNowButton listingId={listing.id} /></div><WishlistButton listingId={listing.id} /></div>
+            <div className="mt-6 flex gap-2"><div className="flex-1"><BuyNowButton listingId={listing.id} /></div><WishlistButton listingId={listing.id} initiallySaved={initiallySaved} /></div>
             <div className="mt-6 rounded-xl bg-secondary/70 p-4"><p className="flex items-center gap-2 text-xs font-extrabold"><ShieldCheck className="size-4 text-brand" />Shop with confidence</p><p className="mt-2 text-xs leading-5 text-muted-foreground">Only approved listings are shown publicly. Complete payment through the secure checkout flow and confirm delivery after receiving your item.</p></div>
           </div>
           <div className="mt-4 rounded-2xl border border-border bg-card p-5">
