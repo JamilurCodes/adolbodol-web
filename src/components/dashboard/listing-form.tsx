@@ -31,6 +31,7 @@ const initial: FormState = {
 export function ListingForm({ listingId }: { listingId?: string }) {
   const router = useRouter();
   const [form, setForm] = useState<FormState>(initial);
+  const [loaded, setLoaded] = useState<FormState | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [files, setFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(Boolean(listingId));
@@ -42,7 +43,7 @@ export function ListingForm({ listingId }: { listingId?: string }) {
       publicApiFetch<{ categories: Category[] }>("/api/categories").then((result) => setCategories(result.categories)),
       listingId
         ? apiFetch<{ listing: Listing }>(`/api/listings/mine/${listingId}`).then(({ listing }) => {
-            setForm({
+            const original: FormState = {
               title: listing.title,
               description: listing.description,
               categoryId: listing.categoryId,
@@ -50,7 +51,9 @@ export function ListingForm({ listingId }: { listingId?: string }) {
               price: String(listing.price),
               location: listing.location,
               images: listing.images.join("\n"),
-            });
+            };
+            setForm(original);
+            setLoaded(original);
           })
         : Promise.resolve(),
     ])
@@ -103,7 +106,24 @@ export function ListingForm({ listingId }: { listingId?: string }) {
       if (images.length > 8) throw new Error("A listing can contain no more than 8 images.");
       const payload = { ...form, price: Number(form.price), images };
       if (listingId) {
-        await apiFetch(`/api/listings/${listingId}`, { method: "PATCH", body: JSON.stringify(payload) });
+        const changes: Record<string, unknown> = {};
+        if (loaded) {
+          if (form.title !== loaded.title) changes.title = payload.title;
+          if (form.description !== loaded.description) changes.description = payload.description;
+          if (form.categoryId !== loaded.categoryId) changes.categoryId = payload.categoryId;
+          if (form.condition !== loaded.condition) changes.condition = payload.condition;
+          if (form.price !== loaded.price) changes.price = payload.price;
+          if (form.location !== loaded.location) changes.location = payload.location;
+          const originalImages = loaded.images.split(/[\n,]+/).map((value) => value.trim()).filter(Boolean);
+          if (files.length > 0 || JSON.stringify(images) !== JSON.stringify(originalImages)) changes.images = images;
+        } else {
+          Object.assign(changes, payload);
+        }
+        if (Object.keys(changes).length === 0) {
+          toast.add({ type: "info", title: "No changes to save", description: "Update a field before saving this listing." });
+          return;
+        }
+        await apiFetch(`/api/listings/${listingId}`, { method: "PATCH", body: JSON.stringify(changes) });
       } else {
         await apiFetch("/api/listings", { method: "POST", body: JSON.stringify(payload) });
       }
